@@ -2,6 +2,23 @@ local lib = {
     helpers = {}
 };
 
+function lib.encrypt(self, data)
+    local bytes = { string.byte(data,1,-1) };
+    local outBytes = {};
+    for _,x in pairs(bytes) do
+        table.insert(outBytes, lib.helpers.modPow(x,self.e,self.m));
+    end
+    return outBytes;
+end
+
+function lib.decrypt(self, data)
+    local outBytes = {};
+    for _,x in pairs(t) do
+        table.insert(outBytes, lib.helpers.modPow(x,self.e,self.m));
+    end
+    return string.char(table.unpack(outBytes));
+end
+
 -- gcd
 function lib.helpers.gcd(a, b)
     while b ~= 0 do
@@ -79,28 +96,15 @@ function lib.genKeypair(p,q,e)
     public_key.__index = public_key;
     public_key.e = e;
     public_key.m = m;
-    function public_key:encrypt(m)
-        print("encrypting "..m)
-        local bytes = { string.byte(m,1,-1) };
-        local outBytes = {};
-        for _,x in pairs(bytes) do
-            table.insert(outBytes, lib.helpers.modPow(x,self.e,self.m));
-        end
-        return outBytes;
-    end
+    public_key.encrypt = lib.encrypt;
 
     -- priv key
     local private_key = {};
     private_key.__index = private_key;
     private_key.e = d;
     private_key.m = m;
-    function private_key:decrypt(t)
-        local outBytes = {};
-        for _,x in pairs(t) do
-            table.insert(outBytes, lib.helpers.modPow(x,self.e,self.m));
-        end
-        return string.char(table.unpack(outBytes));
-    end
+    private_key.decrypt = lib.decrypt;
+    
     return public_key, private_key;
 end
 
