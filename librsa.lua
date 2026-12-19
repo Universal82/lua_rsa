@@ -13,7 +13,7 @@ end
 
 function lib.decrypt(self, data)
     local outBytes = {};
-    for _,x in pairs(t) do
+    for _,x in pairs(data) do
         table.insert(outBytes, lib.helpers.modPow(x,self.e,self.m));
     end
     return string.char(table.unpack(outBytes));
